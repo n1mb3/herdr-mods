@@ -6,7 +6,7 @@
 
 import { View, div, svg } from "gpui-kit";
 import { v_flex, h_flex, ScrollHandle, InputState, Input } from "gpui-base";
-import { spaces, machines, panes, run, openOverlay, exec, hc, theme, shared, setShared, watchFolder, window, layout } from "herdr";
+import { spaces, machines, panes, run, openOverlay, exec, hc, theme, shared, setShared, watchFolder, window, layout, layoutOptions } from "herdr";
 
 function find(node, id) {
   if (node?.id === id) return node;
@@ -80,6 +80,10 @@ const machineTint = (t, m) => { const c = machineColor(m); return c === "off" ? 
 // Newer pictographs such as 🖥 may be drawn as emoji without VS16. A trailing
 // selector, modifier or joiner can signal that we matched only part of a glyph.
 const EMOJI = /^(?:[#*0-9]\uFE0F?\u20E3|\p{Regional_Indicator}{2}|(?:\p{Emoji_Presentation}|(?=[\u{1F000}-\u{1FFFF}])\p{Extended_Pictographic}|\p{Extended_Pictographic}(?=\uFE0F)|\p{Emoji_Modifier_Base}(?=\p{Emoji_Modifier}))\uFE0F?[\p{Emoji_Modifier}\u{E0020}-\u{E007F}]*(?:\u200D\p{Extended_Pictographic}\uFE0F?\p{Emoji_Modifier}?)*)(?![\p{Grapheme_Extend}\p{Emoji_Modifier}\u200D])/u;
+// Space marks (Settings > Look) de um layout que a tenha, como o main do Herdr: "color" troca o avatar pela
+// bolinha de cor. Sem a opção, como no main-conversas, fica o avatar com a inicial.
+const lettersOn = () => layoutOptions().space_marks !== "color";
+
 function spaceAvatar(name) {
   return EMOJI.exec(name)?.[0] ?? ([...name][0]?.toUpperCase() ?? "?");
 }
@@ -565,7 +569,8 @@ export default class Spaces extends View {
           .gap(9)
           .items_center()
           .when(Boolean(tree), el => el.pl(22).child(svg("mods/workspace-chrome/branch.svg").size(13).flex_none().text_color(t.dim)))
-          .when(!tree, el => el.child(h_flex().size(18).flex_none().rounded(5).bg(fill).items_center().justify_center().text_size(10.5).font_bold().text_color("#ffffff").child(spaceAvatar(w.name))))
+          .when(!tree && lettersOn(), el => el.child(h_flex().size(18).flex_none().rounded(5).bg(fill).items_center().justify_center().text_size(10.5).font_bold().text_color("#ffffff").child(spaceAvatar(w.name))))
+          .when(!tree && !lettersOn(), el => el.child(h_flex().w(18).flex_none().items_center().justify_center().child(div().size(9).rounded(3).bg(fill))))
           .child(div().flex_initial().min_w(SIDE_MIN).truncate().text_color(t.foreground).child(w.name))
           .child(g ? this.gitTail(g, tree, w.name, t) : div().flex_1()),
       );
@@ -588,7 +593,9 @@ export default class Spaces extends View {
       .tooltip(w.name)
       // Avatar sozinho e centrado; o "·" de sempre sai, e o "●" de quando o espaço
       // precisa de você vira uma bolinha no canto do avatar.
-      .child(h_flex().relative().size(18).flex_none().rounded(5).bg(fill).items_center().justify_center().text_size(10.5).font_bold().text_color("#ffffff").child(spaceAvatar(w.name))
+      .child((lettersOn()
+        ? h_flex().relative().size(18).flex_none().rounded(5).bg(fill).items_center().justify_center().text_size(10.5).font_bold().text_color("#ffffff").child(spaceAvatar(w.name))
+        : h_flex().relative().size(12).flex_none().rounded(4).bg(fill).opacity(w.active ? 1 : 0.75))
         .when(glyph(w.status) === "●", (el) => el.child(div().absolute().top(-3).right(-3).size(8).rounded(4).border_1().border_color(t.chrome).bg(tone(t, w.status))))));
   }
 
