@@ -5,15 +5,12 @@ Mods para o [Herdr](https://herdr.dev), no app desktop (herdr-app) e no herdr de
 | Peça | Onde | O que faz |
 |---|---|---|
 | `mods/conversas` | herdr-app | Painel **Conversas** à direita, junto de Files e Changes: as últimas conversas do Claude Code e do Codex de cada pasta, cada uma com o ícone do agente (8 por página, ajustável no `− N +` do topo), com título, hora e ID, e o tamanho em disco de cada pasta. Clique retoma a conversa; botão direito copia o comando; o ícone de página abre um modal com as últimas falas, com um botão que inverte a ordem (a escolha vale para todos os modais); o lápis renomeia a conversa; o ícone de pasta abre a pasta do `.jsonl` da conversa no gerenciador de arquivos, com o arquivo selecionado (noutra máquina, copia o caminho); o campo do topo pesquisa por título, pasta ou ID; com mais de um computador no Herdr, botões trocam para as conversas do outro. Aberto pelo **+** dos Spaces, vira o diálogo **Novo space**: as mesmas pastas, cada uma com um **+** que abre um terminal nela e os ícones do Claude, Pi, Antigravity e Codex que já abrem o agente lá (numa aba do space que já está na pasta, ou num space novo). O **+** do cabeçalho do diálogo cria um space vazio na máquina escolhida, como o + dos Spaces fazia antes; cada pasta mostra as 10 conversas mais recentes, sem o `− N +` e sem páginas, e a pesquisa só filtra as pastas, que abrem no clique. |
-| `mods/tabs-conversas` | herdr-app | Clone da barra de abas do Herdr com o botão **Conversas** ao lado de Files e Changes. Cada botão do topo (Files, Changes, Conversas, Conexão) pode ser escondido em Settings > Look. |
+| `mods/tabs-conversas` | herdr-app | Clone da barra de abas do Herdr 0.1.20 (`sheet-tabs`, em `abas.js`) com os botões **Conversas** e **Conexão** ao lado de Files e Changes. Cada botão do topo pode ser escondido em Settings > Look; sem espaço, saem do fim. Também cuida do Ctrl+V com imagem, do religar da ponte e do tema da página. |
+| `mods/sheet-side-conversas` | herdr-app | Clone da barra lateral do Herdr 0.1.20 (`sheet-side`): nome editável e cor de cada máquina (clique no nome e no quadradinho do cabeçalho dela), o **+** de Spaces, de cada máquina e do menu de máquinas abrindo o diálogo **Novo space**, a faixa na cor da máquina nos agentes remotos, o nome da máquina no rodapé e o botão **Temas** ao lado de Settings. |
 | `mods/menu-split` | herdr-app | Clone do menu de botão direito do terminal com um direcional de split (↑ ← → ↓), como num controle. |
 | `mods/temas` | herdr-app | Janela **Temas**: usa, instala (de herdr.dev, GitHub ou um tema `.json`) e apaga layouts e temas de cor, e volta ao padrão. |
-| `mods/chrome-temas` | herdr-app | Clone do cabeçalho e do rodapé da barra lateral com o item **Temas** abaixo de Settings. |
-| `mods/spaces-icones` | herdr-app | Clone da lista de espaços: na barra lateral minimizada, o avatar colorido de cada espaço no lugar do número. O **+** de Spaces abre o diálogo **Novo space** do mod conversas, e o **+** de cada máquina abre o mesmo diálogo já nessa máquina. |
-| `mods/agents-icones` | herdr-app | Clone da lista de agentes: na barra lateral minimizada, o ícone do agente e a bolinha de status no lugar do número, sem nome nem tempo (o nome fica na dica ao passar o mouse). Agentes de máquina remota ganham uma faixa à esquerda na cor da máquina, escolhida no quadradinho do cabeçalho dela na lista de espaços. |
-| `mods/workspace-status-nomes` | herdr-app | Clone da barra de status com o nome da máquina do espaço (Windows, Mac) no lugar de "This computer" e do nome em minúsculas. |
 | `mods/files-rapido` | herdr-app | Clone do painel Files que lista as pastas no Windows com `cmd` + `dir` (~0,15 s) em vez de um PowerShell por pasta (~2 s). |
-| `layouts/main-conversas.json` | herdr-app | Clone do layout `main` que usa os mods acima. |
+| `layouts/main-conversas.json` | herdr-app | Clone do layout `main` do Herdr 0.1.20 com os mods acima; Files, Changes, Conversas e Conexão sem cartão dentro da folha. |
 | `tui/` | herdr de terminal | Plugin `herdr-conversas`: popup com as mesmas conversas, aberto por atalho. |
 
 ## Como fica
@@ -114,9 +111,8 @@ A tela de Settings do Herdr não aceita seção nova: ela é regravada pelo app 
 O registro do que foi instalado fica em `~/.config/herdr-app/.temas/registro.json`, e o motor é
 o `mods/temas/temas.py` (`listar`, `inspecionar`, `instalar`, `remover`).
 
-**Tirar o Temas do app:** no `layouts/main-conversas.json`, volte os blocos `brand` e
-`sidebar-footer` para `"mod": "workspace-chrome"` e o rodapé para `{"px": 69}`; apague
-`mods/temas` e `mods/chrome-temas` em `~/.config/herdr-app` e o `ctrl-shift-y` do `keys.json`.
+**Tirar o Temas do app:** apague `mods/temas` em `~/.config/herdr-app` e o `ctrl-shift-y` do
+`keys.json`, e tire o botão `sheet-temas` do rodapé em `mods/sheet-side-conversas/main.js`.
 
 ## Herdr remoto
 
@@ -196,8 +192,8 @@ sem uso com o herdr-app fechado; um usuário. A fase 2 leva a página para a aba
   `{"type":"custom-title",…}` no fim do `.jsonl`, que o `claude --resume` também mostra.
 - O herdr-app só divide painéis para a direita e para baixo. **Split left** e **Split up** dividem
   para o outro lado e trocam os dois painéis de lugar.
-- `tabs-conversas` e `menu-split` são clones de mods do Herdr 0.1.16, e `spaces-icones`,
-  `agents-icones` e `files-rapido` do 0.1.18: os originais são
+- `menu-split` é clone de mod do Herdr 0.1.16, e `tabs-conversas`, `sheet-side-conversas` e
+  `files-rapido` do 0.1.20: os originais são
   substituídos a cada atualização do app, os clones não, então não recebem as novidades dos
   originais.
 

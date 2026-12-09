@@ -97,16 +97,15 @@ Herdr's `main` layout (0.1.16), unchanged except for seven things:
 
 ## Built from
 
-- **The layout file** (`layouts/main-conversas.json`): a clone of `main` with
-  `"titlebar": "none"` and `"terminal_menu": "menu-split"`, and the pane
-  `focus` border in the `border` color instead of `accent`, so a focused
-  terminal has no blue outline. The sidebar's
-  `brand` and `sidebar-footer` blocks show `chrome-temas` (the footer with
-  `props: { footer: true }`, `size: { px: 97 }`); the `tabs` block shows
-  `tabs-conversas`; `spaces` and `agents` show `spaces-icones` and
-  `agents-icones`; the `panel` column (`px: 368`, hidden at start) holds a
-  `stack` named `panel-body` with three blocks: `files-rapido`, `changes` and
-  `conversas`. The status bar stays `workspace-status`.
+- **The layout file** (`layouts/main-conversas.json`): a clone of Herdr
+  0.1.20's `main` with `"terminal_menu": "menu-split"`, its own options
+  (Pane gaps, Sidebar button, Space marks, Helpers) plus four switches
+  `files`, `changes`, `conversas`, `conexao` for the tab-bar buttons. The four
+  `sheet-side` blocks (`part` top, spaces, agents, foot) show
+  `sheet-side-conversas`; the `tabs` block shows `tabs-conversas`; the `panel`
+  column's `panel-body` stack holds `files-rapido` and `changes` (both
+  `props: { bare: true }`), `conversas` and `conexao`. The stock ids
+  `sidebar`, `sheet-left-margin`, `panel` and `panel-body` stay as they are.
 - **`mods/conversas/`**: the panel. It runs
   `python conversas.py --listar --limite 50` (`python3` off Windows) with
   `exec` and renders the JSON. `conversas.py` reads
@@ -125,14 +124,16 @@ Herdr's `main` layout (0.1.16), unchanged except for seven things:
   the line Claude Code's `/rename` writes (the last one wins).
   State lives in `localStorage` key `estado`: `{fechados, paginas}`.
   Commands: `tab.new`, `space.new`; data: `spaces()`, `panes()`.
-- **`mods/files-rapido/`**: a clone of the shipped `files` (0.1.18) whose
+- **`mods/files-rapido/`**: a clone of the shipped `files` (0.1.20) whose
   Windows listing runs `cmd /d /c "chcp 65001>nul & cmd /d /c dir /b /a:d … & echo : & dir /b /a:-d …"`
   with the folder as `cwd`, about 0.15 s instead of 2 s for a PowerShell per
   folder. The inner `cmd` starts after `chcp`, so names come out in UTF-8;
   without the `:` line it falls back to the shipped PowerShell listing.
-- **`mods/tabs-conversas/`**: a clone of the shipped `tabs` that always adds
-  `conversas` to the panel buttons, with its own copies of the window icons.
-  It also listens on `nextCommand()` for `colar`, Ctrl+V's Windows fix (it
+- **`mods/tabs-conversas/`**: a clone of the shipped `sheet-tabs` (in
+  `abas.js`, with its `sidebar.js`) that adds `conversas` and `conexao` to the
+  panel buttons, each hidden when its layout option is off and dropped from the
+  end when the row is short. It also restarts the Conexão bridge and writes the
+  theme for the remote page, and listens on `nextCommand()` for `colar`, Ctrl+V's Windows fix (it
   lives there because `<mod>.<command>` reaches shown mods only, and the tab
   bar always shows): with text in the clipboard (`cx.read_from_clipboard()`)
   or a terminal on another machine it runs `terminal.paste_image`; in a local
@@ -141,11 +142,14 @@ Herdr's `main` layout (0.1.16), unchanged except for seven things:
 - **`mods/menu-split/`**: a clone of the shipped `menu` with the pad. Commands:
   `pane.split` (right or down only), `pane.swap {pane, target}`, `pane.focus`.
   The new pane is the one in `panes()` that was not there before the split.
-- **`mods/chrome-temas/`**: a clone of `workspace-chrome` with the Temas row,
-  which runs `mod.open {name: "temas"}` and reads its shortcut from `keys()`.
-- **`mods/spaces-icones/`** and **`mods/agents-icones/`**: clones of the
-  shipped `spaces` and `agents` (0.1.18); only `compact()` and the collapsed
-  `row` changed, plus a tooltip on each rail cell.
+- **`mods/sheet-side-conversas/`**: a clone of the shipped `sheet-side`
+  (0.1.20). `maquinas.js` holds the machine name (`shared` `machine.names`,
+  edited by clicking it in the machine header), the machine color
+  (`machine.colors`, cycled by the square in the header; remote agents get a
+  3px stripe in it) and `novoSpace()`, which opens the `conversas` dialog in
+  Novo space mode from the Spaces +, each machine's + and the machines menu.
+  The footer shows the machine name and a Temas button
+  (`mod.open {name: "temas"}`) next to Settings.
 - **`mods/temas/`**: the dialog (`main.js`) and its engine `temas.py`
   (`listar`, `inspecionar <link>`, `instalar <id>`, `remover <id>`), run with
   `exec`. Installs are recorded in `~/.config/herdr-app/.temas/registro.json`.
@@ -166,11 +170,11 @@ Herdr's `main` layout (0.1.16), unchanged except for seven things:
 - On Windows, Ctrl+V pastes an image only after binding
   `"ctrl-v": "tabs-conversas.colar"` in the `terminal` section of
   `keys.json` (the layout can't bind keys). Linux and macOS don't need it.
-- `tabs-conversas`, `menu-split` and `chrome-temas` are clones of Herdr
-  0.1.16 mods, `spaces-icones` and `agents-icones` of 0.1.18: Herdr updates
-  the originals, not the clones.
+- `menu-split` is a clone of a Herdr 0.1.16 mod; `tabs-conversas`,
+  `sheet-side-conversas` and `files-rapido` of 0.1.20: Herdr updates the
+  originals, not the clones.
 - Settings itself can't take a new section (the app rewrites `frame/` on every
-  start), hence the sidebar row.
+  start), hence the footer button.
 - `pane.split` only goes right and down; up and left are split plus swap.
   Closing the overlay before the swap cancels it.
 - `layout.show` of the panel from the command line can be overridden by the
@@ -203,7 +207,7 @@ Herdr's `main` layout (0.1.16), unchanged except for seven things:
   Esc or × closes it.
 - With more than one machine in Herdr (`machines()`), a row of 26px buttons
   over the search field, one per machine (monitor icon for this one, server
-  for the others, named like `spaces-icones`: `machine.names`, else the
+  for the others, named like `sheet-side-conversas`: `machine.names`, else the
   system or the capitalized name), picks whose conversations are shown; the
   choice is kept in `estado.maquina`. On another machine the panel reads
   `conversas.py` with `readTextFile` and runs it there as
@@ -237,7 +241,8 @@ Herdr's `main` layout (0.1.16), unchanged except for seven things:
   click elsewhere gives up. While editing, a click on the row doesn't resume.
 - Each of the four pad arrows splits the right-clicked pane to that side, with
   the new pane focused.
-- The Temas row opens the dialog; Usar switches layout, a chip changes colors,
+- The Temas button opens the dialog; Usar switches layout, a chip changes colors,
   Conferir on a gallery link shows its contents before anything is copied.
-- `herdr-app check` passes for `conversas`, `tabs-conversas`, `menu-split`,
-  `chrome-temas`, `temas`, `spaces-icones` and `agents-icones`, and switching to `main` and back works.
+- `herdr-app check` passes for `conversas`, `conexao`, `tabs-conversas`,
+  `sheet-side-conversas`, `files-rapido`, `menu-split` and `temas`, and
+  switching to `main` and back works.

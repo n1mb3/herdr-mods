@@ -28,7 +28,7 @@ async function rodar(args, maquina, timeout) {
   }
 }
 
-// Nome exibido de cada máquina, o mesmo do spaces-icones: o dado à mão (shared "machine.names",
+// Nome exibido de cada máquina, o mesmo do sheet-side-conversas: o dado à mão (shared "machine.names",
 // "" para este computador), senão a remota com inicial maiúscula e esta pelo sistema.
 const PLATAFORMA = { windows: "Windows", macos: "Mac", linux: "Linux" };
 const nomeMaquina = (m) => (shared("machine.names") ?? {})[m ?? ""] || (m ? m[0].toUpperCase() + m.slice(1) : PLATAFORMA[window()?.platform] ?? "Este computador");
@@ -503,27 +503,26 @@ export default class Conversas extends View {
     // Painel lateral direito, no mesmo cartão de Files e Changes.
     const total = visiveis.reduce((n, g) => n + g.conversas.length, 0);
     const maquinas = machines();
+    // bare: o painel já está dentro da folha do layout, sem cartão próprio, como o Files; o diálogo Novo space fica com cartão.
+    const bare = !novo;
     return v_flex()
       .id("conversas")
       .size_full()
       .min_h(0)
-      .rounded(10)
       .overflow_hidden()
-      .bg(t.background)
-      .border_1()
-      .border_color(t.border)
+      .when(!bare, (el) => el.rounded(10).bg(t.background).border_1().border_color(t.border))
       .text_color(t.foreground)
       .text_size(13)
       .child(
         h_flex()
-          .h(42)
+          .h(bare ? 32 : 42)
           .flex_none()
           .px(14)
           .gap(8)
           .items_center()
-          .border_b(1)
-          .border_color(t.border)
-          .child(div().font_semibold().child(novo ? "Novo space" : "Conversas"))
+          .when(bare, (el) => el.text_size(12.5))
+          .when(!bare, (el) => el.border_b(1).border_color(t.border))
+          .child((bare ? div().font_medium() : div().font_semibold()).child(novo ? "Novo space" : "Conversas"))
           .child(div().px(5).py(1).rounded(4).border_1().border_color(t.border).text_size(10).text_color(t.muted).child(`${total}`))
           .child(div().flex_1())
           .when(!novo, (el) => el.child(this.porPasta(t)))
