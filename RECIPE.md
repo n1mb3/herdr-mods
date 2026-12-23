@@ -129,6 +129,13 @@ Herdr's `main` layout (0.1.16), unchanged except for seven things:
   with the folder as `cwd`, about 0.15 s instead of 2 s for a PowerShell per
   folder. The inner `cmd` starts after `chcp`, so names come out in UTF-8;
   without the `:` line it falls back to the shipped PowerShell listing.
+  A click reads the file before changing the view: text opens in the panel,
+  and what `readTextFile` refuses (not UTF-8, over 1 MiB) or has a NUL byte
+  goes to Windows' Open with box, `OpenWith.exe <file>` (`open` on macOS and
+  `xdg-open` on Linux: the default program). A right-click on any file opens
+  that box. The box holds `OpenWith.exe` until it closes, so the `exec` takes
+  the longest timeout, 10 minutes. Another machine's files keep the shipped
+  click, and their right-click only says so in a toast.
 - **`mods/tabs-conversas/`**: a clone of the shipped `sheet-tabs` (in
   `abas.js`, with its `sidebar.js`) that adds `conversas` and `conexao` to the
   panel buttons, each hidden when its layout option is off and dropped from the
@@ -243,6 +250,8 @@ Herdr's `main` layout (0.1.16), unchanged except for seven things:
   the new pane focused.
 - The Temas button opens the dialog; Usar switches layout, a chip changes colors,
   Conferir on a gallery link shows its contents before anything is copied.
+- In Files, a text file opens in the panel, and a click on a PDF opens the Open
+  with box with the list where it was; a right-click on any file opens the box.
 - `herdr-app check` passes for `conversas`, `conexao`, `tabs-conversas`,
   `sheet-side-conversas`, `files-rapido`, `menu-split` and `temas`, and
   switching to `main` and back works.
